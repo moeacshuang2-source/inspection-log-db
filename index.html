@@ -416,8 +416,10 @@ async function syncFromFile(manual){let d=null;
     if(manual)load=confirm(`檔案內有 ${fn} 筆紀錄，瀏覽器內有 ${R.length} 筆。\n按「確定」＝載入檔案內容（覆蓋瀏覽器內資料）\n按「取消」＝以瀏覽器內資料覆蓋檔案`);
     else if((d.mod||0)>LOCALMOD)load=confirm(`資料庫檔案（${fn} 筆）比瀏覽器內資料（${R.length} 筆）新。\n按「確定」＝載入檔案內容\n按「取消」＝以瀏覽器內資料覆蓋檔案`)}
   if(load)await fsLoad(d);await writeFile()}
-async function fsBind(mode){try{const h=mode==='new'?await showSaveFilePicker({suggestedName:'查核資料庫.json',types:FT}):(await showOpenFilePicker({types:FT,mode:'readwrite'}))[0];
-  FS.h=h;FS.state='ok';await rawPut('meta',{k:'handle',h});await syncFromFile(true);render()}catch(e){if(e.name!=='AbortError')alert('綁定失敗：'+e.message)}}
+function fsBind(mode){let picker;try{picker=mode==='new'?window.showSaveFilePicker({suggestedName:'查核資料庫.json',types:FT}):window.showOpenFilePicker({types:FT,mode:'readwrite'})}
+  catch(e){if(e.name!=='AbortError')alert('綁定失敗：'+e.message);return}
+  picker.then(async handles=>{const h=mode==='new'?handles:handles[0];if(!h)return;FS.h=h;FS.state='ok';await rawPut('meta',{k:'handle',h});await syncFromFile(true);render()})
+    .catch(e=>{if(e.name!=='AbortError')alert('綁定失敗：'+e.message)})}
 async function reconnect(){try{if(await FS.h.requestPermission({mode:'readwrite'})==='granted'){FS.state='ok';await syncFromFile(false);render()}else alert('未授權，無法自動存檔')}catch(e){alert('恢復連線失敗：'+e.message)}}
 async function fsUnbind(){if(!confirm('解除綁定後不再自動存檔（檔案本身不會被刪除），確定？'))return;FS.h=null;FS.state='none';await rawDel('meta','handle');render()}
 async function fsInit(){try{const md=await get('meta','mod');LOCALMOD=md?md.t:0;if(!FSOK)return;const hh=await get('meta','handle');if(!hh||!hh.h)return;FS.h=hh.h;
