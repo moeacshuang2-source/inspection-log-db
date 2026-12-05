@@ -36,6 +36,7 @@ button.d{background:var(--w);color:#fff;border:0;border-radius:8px;padding:7px 1
 .bar{background:var(--p);opacity:.55;height:12px;border-radius:6px}.mut{color:var(--m);font-size:13px}
 #modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;overflow:auto;padding:24px}
 #modal>div{background:var(--c);max-width:1000px;margin:0 auto;border-radius:14px;padding:20px}
+.mobile-break{display:none}
 .it{display:flex;gap:8px;border-bottom:1px solid var(--b);padding:10px 0}.it:last-child{border:0}.it input,.it select{font-size:13px;margin:4px 4px 0 0}
 .star{background:none;border:0;font-size:20px;color:var(--b);cursor:pointer;padding:0 4px;align-self:flex-start}.star.on{color:#e6a700}
 mark{background:var(--mk);color:inherit;border-radius:3px}.kv td:first-child{width:170px;color:var(--m);white-space:nowrap}a{color:var(--p)}
@@ -56,6 +57,8 @@ details summary{list-style:revert}svg text{font-size:11px}
   .brand{display:none}
   main{width:100%;max-width:none;padding:12px;overflow:hidden;min-width:0}
   #main>.warn{display:block;width:100%;white-space:normal!important;text-indent:0;overflow:visible;overflow-wrap:anywhere;word-break:normal;line-height:1.55}
+  .backup-warn-text{display:block;width:100%;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;word-break:normal}
+  .mobile-break{display:block;height:0}
   .top{position:sticky;top:54px;z-index:3;background:var(--bg);padding:6px 0}
   h1{font-size:20px}
   .card{padding:13px;margin-bottom:11px;border-radius:10px;min-width:0}
@@ -186,7 +189,7 @@ function banner(){let m='';const d=(Date.now()-META.lastBackup)/864e5;
   if(FSOK&&FS.state==='need')m+=`<div class="note">🔗 需要恢復與資料庫檔案「${esc(FS.h.name)}」的連線，才能自動存檔。<button class="b sm" onclick="reconnect()">恢復連線</button></div>`;
   else if(FSOK&&FS.state==='none'&&R.length)m+=`<div class="note">💡 尚未綁定自動備份檔，資料目前只存在瀏覽器內，建議綁定。<button class="g sm" onclick="go('set')">前往設定</button></div>`;
   else if(FS.state==='error')m+='<div class="warn">⚠ 自動存檔失敗，請到「設定/備份」檢查。</div>';
-  if(FS.state!=='ok'&&R.length&&(META.changes>=5||d>7))m+=`<div class="warn noprint">⚠ 距上次備份已有 ${META.changes} 筆異動／${META.lastBackup?Math.floor(d)+' 天':'從未備份'}，請到「設定/備份」匯出 JSON 或綁定自動備份檔。</div>`;return m}
+  if(FS.state!=='ok'&&R.length&&(META.changes>=5||d>7))m+=`<div class="warn noprint"><span class="backup-warn-text">⚠ 距上次備份已有 ${META.changes} 筆異動／${META.lastBackup?Math.floor(d)+' 天':'從未備份'}<br class="mobile-break">請到「設定/備份」匯出 JSON 或綁定自動備份檔。</span></div>`;return m}
 const safe=f=>{try{return f()}catch(e){console.error(e);return`<div class="warn">此頁面顯示失敗：${esc(e.message)}。可先到「設定/備份」匯出資料，並把這段訊息回報。</div>`}};
 function render(){const ic={home:'📊',list:'🗂️',import:'📥',search:'🔍',codes:'🔢',cmt:'👤',fav:'⭐',set:'⚙️'};
   $('#nav').innerHTML=`<div class="brand">🏗️ 查核紀錄資料庫<small>${R.length} 筆紀錄</small></div>`+NAV.map(([k,n])=>`<button class="${k===view?'on':''}" onclick="go('${k}')"><span>${ic[k]}</span>${n}</button>`).join('')+fsChip();
